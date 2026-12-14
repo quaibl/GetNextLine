@@ -147,6 +147,4 @@ The mandatory implementation uses one static stash and is intended for sequentia
 
 ### AI usage
 
-ChatGPT was used throughout the learning process to explain file descriptors, static storage, pointers and memory ownership; compare algorithms; generate progressive exercises; and review error paths and performance. It also generated the complete six-function reference implementation underlying the current source files, including the main function, helper functions and header, and assisted with compilation, functional testing, allocation/read fault injection and sanitizer-based testing. This README was drafted with ChatGPT based on the published implementation and Subject V1.3.
-
-The AI-generated material is a learning reference. It does not replace personal understanding, peer review or the official evaluation, and no claim of official validation is made.
+ChatGPT was used as a learning aid to understand file descriptors, static variables, memory management and error handling, including a generated reference implementation used in the source files and testing examples. It was also used to help write this README.
