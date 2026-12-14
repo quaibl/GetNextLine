@@ -147,4 +147,4 @@ The mandatory implementation uses one static stash and is intended for sequentia
 
 ### AI usage
 
-ChatGPT was used as a learning aid to understand file descriptors, static variables, memory management and error handling, including a generated reference implementation used in the source files and testing examples. It was also used to help write this README.
+AI (ChatGPT) was used as a learning resource to understand programming concepts, generate and study the implementation examples used in the project’s source files, and assist in writing this README.
