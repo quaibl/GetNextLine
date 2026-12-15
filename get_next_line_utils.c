@@ -44,7 +44,7 @@ int	append_text(char **stash, const char *src)
 
 	a = text_len(*stash);
 	b = text_len(src);
-	if (b == SIZE_MAX || a > SIZE_MAX - b - 1)
+	if (b == (size_t)-1 || a > (size_t)-1 - b - 1)
 		return (0);
 	tmp = malloc(a + b + 1);
 	if (!tmp)
@@ -72,7 +72,7 @@ int	fill_stash(int fd, char **stash)
 	size_t	size;
 
 	size = (size_t)BUFFER_SIZE;
-	if (fd < 0 || BUFFER_SIZE <= 0 || size == SIZE_MAX)
+	if (fd < 0 || BUFFER_SIZE <= 0 || size == (size_t)-1)
 		return (0);
 	if (find_newline(*stash))
 		return (read(fd, &probe, 0) >= 0);
