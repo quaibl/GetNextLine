@@ -30,59 +30,11 @@ To override the default buffer size:
 cc -Wall -Wextra -Werror -D BUFFER_SIZE=8 -c get_next_line.c get_next_line_utils.c
 ```
 
-### Usage example
-
-The project provides a function, not a standalone executable. Create a temporary test file named `main.c` with the following code:
-
-```c
-#include "get_next_line.h"
-#include <fcntl.h>
-#include <stdio.h>
-
-int main(int argc, char **argv)
-{
-    int     fd;
-    char    *line;
-
-    if (argc > 2)
-        return (1);
-    fd = STDIN_FILENO;
-    if (argc == 2)
-        fd = open(argv[1], O_RDONLY);
-    if (fd < 0)
-        return (1);
-    line = get_next_line(fd);
-    while (line)
-    {
-        fputs(line, stdout);
-        free(line);
-        line = get_next_line(fd);
-    }
-    if (argc == 2)
-        close(fd);
-    return (0);
-}
-```
-
-Compile and run from the project directory:
-
-```sh
-cc -Wall -Wextra -Werror -D BUFFER_SIZE=8 \
-    get_next_line.c get_next_line_utils.c main.c -o gnl_test
-printf 'ABC\nDEF\nGHI' > example.txt
-./gnl_test example.txt
-printf 'ABC\nDEF\nGHI' | ./gnl_test
-```
-
-Both runs print the three lines `ABC`, `DEF` and `GHI`, without adding a newline after `GHI`.
-
-The test driver uses functions such as `open`, `close` and `fputs` only for testing. They are not used in the submitted implementation. Keep the temporary driver, executable, object files and test data out of the submission.
-
 ### Quick testing — Original GNL, Macro and Function Parameter
 
 Two test `main()` functions are kept inside block comments at the end of `get_next_line.c` for quick local testing. Both open `text.txt`, print each returned string between square brackets, free it, and close the file.
 
-Remove the opening `/*` and closing `*/` of only the test block you need, including its `#include` lines. Keep the other block commented. Do not compile a separate `main.c` at the same time. After testing, put the comment markers back.
+Remove the opening `/*` and closing `*/` of only the test block you need, including its `#include` lines. Keep the other block commented. No separate test source file is needed. After testing, put the comment markers back. The test functions use `open`, `close` and `printf` only for testing; these are not part of the submitted Get Next Line implementation.
 
 #### Mode 1 — Original Get Next Line
 
@@ -204,7 +156,77 @@ While a test block is enabled and the executable has been built, check memory wi
 valgrind --leak-check=full --show-leak-kinds=all ./gnl_test
 ```
 
-Unlike the separate test driver above, these two test blocks always read `text.txt` and take no command-line file argument.
+The two test blocks read `text.txt` by default and take no command-line file argument. For standard input, follow the instructions below.
+
+#### Testing standard input (stdin)
+
+Use the same test `main()` functions. No extra source file is needed. In a temporary local copy, enable only the test block for your selected mode.
+
+Replace this line in the enabled test block:
+
+```c
+fd = open("text.txt", O_RDONLY);
+```
+
+with:
+
+```c
+fd = STDIN_FILENO;
+```
+
+`STDIN_FILENO` is defined in `<unistd.h>`, already included through `get_next_line.h`. It is file descriptor 0. Remove `close(fd);` from the enabled test block because this test uses standard input instead of opening a file. Keep the rest of the test code unchanged.
+
+**Original GNL (first test block):**
+
+```sh
+cc -Wall -Wextra -Werror -D BUFFER_SIZE=4 \
+    get_next_line.c get_next_line_utils.c -o gnl_test
+printf 'ABC\nDEF\nGHI' | ./gnl_test
+```
+
+Expected output:
+
+```text
+[ABC
+]
+[DEF
+]
+[GHI]
+```
+
+**Macro (first test block):**
+
+```sh
+cc -Wall -Wextra -Werror -D BUFFER_SIZE=4 "-DSEPARATOR=';'" \
+    get_next_line.c get_next_line_utils.c -o gnl_test
+printf 'ABC;DEF;GHI' | ./gnl_test
+```
+
+**Function Parameter (second test block, after applying Mode 3 with `';'`):**
+
+```sh
+cc -Wall -Wextra -Werror -D BUFFER_SIZE=4 \
+    get_next_line.c get_next_line_utils.c -o gnl_test
+printf 'ABC;DEF;GHI' | ./gnl_test
+```
+
+Both custom separator tests should print:
+
+```text
+[ABC;]
+[DEF;]
+[GHI]
+```
+
+You can also run `./gnl_test` and type input directly in the terminal. Press Ctrl+D at the start of an empty input line to signal EOF. With the newline separator, press Enter to finish a line.
+
+To check memory while reading standard input (using the executable compiled for the original newline mode):
+
+```sh
+printf 'ABC\nDEF\nGHI' | valgrind --leak-check=full --show-leak-kinds=all ./gnl_test
+```
+
+After the stdin test, restore `fd = open("text.txt", O_RDONLY);` and `close(fd);` in the test block. Put the block comment markers back before submission.
 
 After testing, restore the original one-argument interface if you practiced Mode 3, comment out both test functions, and run:
 
@@ -218,9 +240,16 @@ Keep temporary test data and executables out of the submission.
 
 Test empty files, consecutive newlines, a final line without a newline, long lines, standard input, invalid descriptors and repeated calls after EOF. Repeat with the default buffer size and with `-D BUFFER_SIZE=1`, `9999` and `10000000`.
 
+With the original test block enabled in file-reading mode, prepare `text.txt` and compile as in Mode 1. Then check memory:
+
+```sh
+valgrind --leak-check=full --show-leak-kinds=all ./gnl_test
+```
+
+Restore the original function interface and both commented test blocks before checking the Norm:
+
 ```sh
 norminette get_next_line.c get_next_line_utils.c get_next_line.h
-valgrind --leak-check=full --show-leak-kinds=all ./gnl_test example.txt
 ```
 
 ## Algorithm
