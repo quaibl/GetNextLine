@@ -20,7 +20,7 @@ char	*get_next_line(int fd)
 
 	line = NULL;
 	tail = NULL;
-	if (fill_stash(fd, &stash))
+	if (SEPARATOR && fill_stash(fd, &stash))
 		line = extract_line(stash);
 	if (line && stash[text_len(line)])
 	{
@@ -34,3 +34,52 @@ char	*get_next_line(int fd)
 	stash = tail;
 	return (line);
 }
+
+/* #include <stdio.h>
+#include <fcntl.h>
+#include <stdlib.h>
+
+int	main(void)
+{
+	char	*line;
+	int		fd;
+
+	fd = open("text.txt", O_RDONLY);
+	if (fd < 0)
+		return (1);
+
+	line = get_next_line(fd);
+	while (line)
+	{
+		printf("[%s]\n", line);
+		free(line);
+		line = get_next_line(fd);
+	}
+	close(fd);
+	return (0);
+}
+ */
+
+/*  #include "get_next_line.h"
+#include <stdio.h>
+#include <fcntl.h>
+
+int main(void)
+{
+    char    *line;
+    int     fd;
+
+    fd = open("text.txt", O_RDONLY);
+    if (fd < 0)
+        return (1);
+
+    line = get_next_line(fd, ';');
+    while (line)
+    {
+        printf("[%s]\n", line);
+        free(line);
+        line = get_next_line(fd, ';');
+    }
+    close(fd);
+    return (0);
+} */

@@ -20,9 +20,13 @@
 #  define BUFFER_SIZE 42
 # endif
 
+# ifndef SEPARATOR
+#  define SEPARATOR '\n'
+# endif
+
 char		*get_next_line(int fd);
 size_t		text_len(const char *s);
-const char	*find_newline(const char *s);
+const char	*find_separator(const char *s);
 int			append_text(char **stash, const char *src);
 int			fill_stash(int fd, char **stash);
 char		*extract_line(const char *stash);

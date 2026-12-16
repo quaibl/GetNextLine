@@ -24,13 +24,13 @@ size_t	text_len(const char *s)
 	return (i);
 }
 
-const char	*find_newline(const char *s)
+const char	*find_separator(const char *s)
 {
 	if (!s)
 		return (NULL);
-	while (*s && *s != '\n')
+	while (*s && *s != SEPARATOR)
 		s++;
-	if (*s == '\n')
+	if (*s == SEPARATOR)
 		return (s);
 	return (NULL);
 }
@@ -74,14 +74,14 @@ int	fill_stash(int fd, char **stash)
 	size = (size_t)BUFFER_SIZE;
 	if (fd < 0 || BUFFER_SIZE <= 0 || size == (size_t)-1)
 		return (0);
-	if (find_newline(*stash))
+	if (find_separator(*stash))
 		return (read(fd, &probe, 0) >= 0);
 	buf = malloc(size + 1);
 	if (!buf)
 		return (0);
 	buf[0] = '\0';
 	n = 1;
-	while (n > 0 && !find_newline(buf))
+	while (n > 0 && !find_separator(buf))
 	{
 		n = read(fd, buf, size);
 		if (n > 0)
@@ -102,7 +102,7 @@ char	*extract_line(const char *stash)
 
 	if (!stash || !*stash)
 		return (NULL);
-	nl = find_newline(stash);
+	nl = find_separator(stash);
 	if (nl)
 		len = (size_t)(nl - stash) + 1;
 	else
